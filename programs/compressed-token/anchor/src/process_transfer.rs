@@ -145,6 +145,15 @@ pub fn process_transfer<'a, 'b, 'c, 'info: 'b + 'c>(
     // without token data.
     let change_lamports = input_lamports - output_lamports;
     if change_lamports > 0 {
+        let merkle_tree_index = inputs
+            .lamports_change_account_merkle_tree_index
+            .or_else(|| {
+                inputs
+                    .output_compressed_accounts
+                    .first()
+                    .map(|o| o.merkle_tree_index)
+            })
+            .ok_or(crate::ErrorCode::LamportsChangeAccountMerkleTreeUndefined)?;
         let new_len = output_compressed_accounts.len() + 1;
         // Resize vector to new_len so that no unnecessary memory is allocated.
         // (Rust doubles the size of the vector when pushing to a full vector.)
@@ -157,7 +166,7 @@ pub fn process_transfer<'a, 'b, 'c, 'info: 'b + 'c>(
                     data: None,
                     address: None,
                 },
-                merkle_tree_index: inputs.output_compressed_accounts[0].merkle_tree_index,
+                merkle_tree_index,
             },
         );
     }

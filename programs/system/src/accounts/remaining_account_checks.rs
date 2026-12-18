@@ -23,6 +23,7 @@ use crate::{
         queue::QueueAccount,
         state::{state_merkle_tree_from_bytes_zero_copy_mut, StateMerkleTreeAccount},
     },
+    constants::GROUP_AUTHORITY_PDA,
     context::{MerkleTreeContext, SystemContext},
     errors::SystemProgramError,
 };
@@ -61,6 +62,25 @@ pub(crate) fn try_from_account_infos<'info>(
 }
 
 #[inline(always)]
+pub fn check_group_owner(
+    discriminator: [u8; 8],
+    data: &[u8],
+) -> std::result::Result<(), SystemProgramError> {
+    let offset = match discriminator {
+        BatchedMerkleTreeAccount::LIGHT_DISCRIMINATOR => 16,
+        BatchedQueueAccount::LIGHT_DISCRIMINATOR
+        | STATE_MERKLE_TREE_ACCOUNT_DISCRIMINATOR
+        | ADDRESS_MERKLE_TREE_ACCOUNT_DISCRIMINATOR
+        | QUEUE_ACCOUNT_DISCRIMINATOR => 8,
+        _ => return Ok(()),
+    };
+    if data.get(offset..offset + 32) != Some(GROUP_AUTHORITY_PDA.as_slice()) {
+        return Err(SystemProgramError::InvalidGroupAuthority);
+    }
+    Ok(())
+}
+
+#[inline(always)]
 #[profile]
 pub(crate) fn try_from_account_info<'a, 'info: 'a>(
     account_info: &'info AccountInfo,
@@ -77,6 +97,7 @@ pub(crate) fn try_from_account_info<'a, 'info: 'a>(
             return Ok(AcpAccount::Unknown());
         }
         discriminator.copy_from_slice(&data[..8]);
+        check_group_owner(discriminator, &data)?;
     }
 
     let (account, program_owner) = match discriminator {

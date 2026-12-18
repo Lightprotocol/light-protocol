@@ -5,10 +5,12 @@ use pinocchio::{account_info::AccountInfo, pubkey::Pubkey};
 pub use crate::Result;
 use crate::{
     accounts::account_traits::{CpiContextAccountTrait, InvokeAccounts, SignerAccounts},
+    constants::ALLOWED_INVOKING_PROGRAMS,
     context::WrappedInstructionData,
     cpi_context::{
         process_cpi_context::process_cpi_context, state::deserialize_cpi_context_account_cleared,
     },
+    errors::SystemProgramError,
     invoke_cpi::verify_signer::cpi_signer_checks,
     processor::process::process,
 };
@@ -33,6 +35,14 @@ pub fn process_invoke_cpi<
     instruction_data: T,
     remaining_accounts: &'info [AccountInfo],
 ) -> Result<()> {
+    if !ALLOWED_INVOKING_PROGRAMS.contains(&invoking_program) {
+        return Err(SystemProgramError::InvokingProgramNotAllowed.into());
+    }
+    if instruction_data.is_compress()
+        || instruction_data.compress_or_decompress_lamports().is_some()
+    {
+        return Err(SystemProgramError::WithdrawalOnly.into());
+    }
     let instruction_data = WrappedInstructionData::new(instruction_data)?;
 
     cpi_signer_checks::<T>(

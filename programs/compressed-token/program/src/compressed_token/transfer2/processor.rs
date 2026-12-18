@@ -53,6 +53,33 @@ pub fn process_transfer2(
 
     validate_instruction_data(&inputs)?;
 
+    // Withdrawal only:
+    // 1. compressed -> spl: decompress inputs of one owner, change goes back to that owner.
+    // 2. ctoken -> spl: no compressed accounts, compress from ctoken and decompress to spl
+    //    accounts (checked in process_token_compression).
+    let owner = inputs.in_token_data.first().map(|input| input.owner);
+    let ctoken_to_spl = owner.is_none() && inputs.out_token_data.is_empty();
+    if inputs.cpi_context.is_some()
+        || inputs.in_tlv.is_some()
+        || inputs.out_tlv.is_some()
+        || inputs.compressions.as_ref().is_none_or(|compressions| {
+            compressions.iter().any(|compression| {
+                compression.mode != ZCompressionMode::Decompress && !ctoken_to_spl
+            })
+        })
+        || inputs
+            .in_token_data
+            .iter()
+            .any(|input| Some(input.owner) != owner)
+        || inputs
+            .out_token_data
+            .iter()
+            .any(|output| Some(output.owner) != owner || output.has_delegate())
+    {
+        msg!("Transfer2 is withdrawal only");
+        return Err(ErrorCode::WithdrawalOnly.into());
+    }
+
     let transfer_config = Transfer2Config::from_instruction_data(&inputs)?;
 
     let validated_accounts = Transfer2Accounts::validate_and_parse(accounts, &transfer_config)?;

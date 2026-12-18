@@ -86,6 +86,15 @@ pub fn process_token_compression<'a>(
                 .cloned()
                 .ok_or(ErrorCode::MintNotInCache)?;
 
+            // Withdrawal only: compress from ctoken accounts, decompress to spl accounts.
+            if !matches!(
+                (&compression.mode, source_or_recipient.owner() == ID),
+                (ZCompressionMode::Compress, true) | (ZCompressionMode::Decompress, false)
+            ) {
+                msg!("Transfer2 is withdrawal only");
+                return Err(ErrorCode::WithdrawalOnly.into());
+            }
+
             match source_or_recipient.owner() {
                 ID => {
                     let decompress_with_compress_only_inputs =

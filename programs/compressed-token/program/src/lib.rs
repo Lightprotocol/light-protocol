@@ -1,3 +1,6 @@
+// Withdrawal only: disabled instruction processors are no longer dispatched.
+#![allow(unused_imports)]
+
 use std::mem::ManuallyDrop;
 
 use anchor_lang::solana_program::program_error::ProgramError;
@@ -143,58 +146,26 @@ pub fn process_instruction(
     if *program_id != LIGHT_TOKEN_PROGRAM_ID {
         return Err(ProgramError::IncorrectProgramId);
     }
+    // Withdrawal only: native instructions other than these are disabled.
+    if !matches!(
+        discriminator,
+        InstructionType::Other
+            | InstructionType::Transfer2
+            | InstructionType::CTokenTransfer
+            | InstructionType::CTokenTransferChecked
+            | InstructionType::CreateAssociatedTokenAccountIdempotent
+    ) {
+        msg!("Program is withdrawal only");
+        return Err(ErrorCode::WithdrawalOnly.into());
+    }
     match discriminator {
         InstructionType::CTokenTransfer => {
             // msg!("CTokenTransfer");
             process_ctoken_transfer(accounts, &instruction_data[1..])?;
         }
-        InstructionType::CTokenApprove => {
-            msg!("CTokenApprove");
-            process_ctoken_approve(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::CTokenRevoke => {
-            msg!("CTokenRevoke");
-            process_ctoken_revoke(accounts, &instruction_data[1..])?;
-        }
         InstructionType::CTokenTransferChecked => {
             msg!("CTokenTransferChecked");
             process_ctoken_transfer_checked(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::CTokenMintTo => {
-            msg!("CTokenMintTo");
-            process_ctoken_mint_to(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::CTokenBurn => {
-            msg!("CTokenBurn");
-            process_ctoken_burn(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::CTokenMintToChecked => {
-            msg!("CTokenMintToChecked");
-            process_ctoken_mint_to_checked(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::CTokenBurnChecked => {
-            msg!("CTokenBurnChecked");
-            process_ctoken_burn_checked(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::CloseTokenAccount => {
-            msg!("CloseTokenAccount");
-            process_close_token_account(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::CTokenFreezeAccount => {
-            msg!("CTokenFreezeAccount");
-            process_ctoken_freeze_account(accounts)?;
-        }
-        InstructionType::CTokenThawAccount => {
-            msg!("CTokenThawAccount");
-            process_ctoken_thaw_account(accounts)?;
-        }
-        InstructionType::CreateTokenAccount => {
-            msg!("CreateTokenAccount");
-            process_create_token_account(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::CreateAssociatedTokenAccount => {
-            msg!("CreateAssociatedTokenAccount");
-            process_create_associated_token_account(accounts, &instruction_data[1..])?;
         }
         InstructionType::Transfer2 => {
             msg!("Transfer2");
@@ -203,18 +174,6 @@ pub fn process_instruction(
         InstructionType::CreateAssociatedTokenAccountIdempotent => {
             msg!("CreateAssociatedTokenAccountIdempotent");
             process_create_associated_token_account_idempotent(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::MintAction => {
-            msg!("MintAction");
-            process_mint_action(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::Claim => {
-            msg!("Claim");
-            process_claim(accounts, &instruction_data[1..])?;
-        }
-        InstructionType::WithdrawFundingPool => {
-            msg!("WithdrawFundingPool");
-            process_withdraw_funding_pool(accounts, &instruction_data[1..])?;
         }
         // anchor instructions have no discriminator conflicts with InstructionType
         // TODO: add test for discriminator conflict

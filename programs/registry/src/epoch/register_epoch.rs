@@ -200,6 +200,9 @@ pub fn process_register_for_epoch(
     epoch_pda: &mut EpochPda,
     current_slot: u64,
 ) -> Result<()> {
+    if !crate::ALLOWED_FORESTERS.contains(authority) {
+        return err!(RegistryError::InvalidForester);
+    }
     if forester_pda.active_weight < epoch_pda.protocol_config.min_weight {
         return err!(RegistryError::WeightInsuffient);
     }

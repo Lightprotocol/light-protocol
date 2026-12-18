@@ -1,6 +1,8 @@
 #![allow(clippy::too_many_arguments)]
 #![allow(unexpected_cfgs)]
 #![allow(deprecated)]
+// Disabled instructions return early.
+#![allow(unreachable_code, unused_variables)]
 pub mod errors;
 pub mod instructions;
 pub use instructions::*;
@@ -42,6 +44,7 @@ pub mod account_compression {
         address_merkle_tree_config: AddressMerkleTreeConfig,
         address_queue_config: AddressQueueConfig,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         process_initialize_address_merkle_tree_and_queue(
             ctx,
             index,
@@ -85,6 +88,7 @@ pub mod account_compression {
     pub fn rollover_address_merkle_tree_and_queue<'a, 'b, 'c: 'info, 'info>(
         ctx: Context<'a, 'b, 'c, 'info, RolloverAddressMerkleTreeAndQueue<'info>>,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         process_rollover_address_merkle_tree_and_queue(ctx)
     }
 
@@ -94,6 +98,7 @@ pub mod account_compression {
         ctx: Context<'_, '_, '_, 'info, InitializeGroupAuthority<'info>>,
         authority: Pubkey,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         let seed_pubkey = ctx.accounts.seed.key();
         set_group_authority(
             &mut ctx.accounts.group_authority,
@@ -107,22 +112,26 @@ pub mod account_compression {
         ctx: Context<'_, '_, '_, 'info, UpdateGroupAuthority<'info>>,
         authority: Pubkey,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         set_group_authority(&mut ctx.accounts.group_authority, authority, None)
     }
 
     pub fn register_program_to_group<'info>(
         ctx: Context<'_, '_, '_, 'info, RegisterProgramToGroup<'info>>,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         process_register_program(ctx)
     }
 
     pub fn deregister_program(_ctx: Context<DeregisterProgram>) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         Ok(())
     }
 
     pub fn resize_registered_program_pda<'info>(
         ctx: Context<'_, '_, '_, 'info, ResizeRegisteredProgramPda<'info>>,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         process_resize_registered_program_pda(ctx)
     }
 
@@ -139,6 +148,7 @@ pub mod account_compression {
         // so that it can be rolled over as well
         additional_bytes: u64,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         if additional_bytes != 0 {
             msg!("additional_bytes is not supported yet");
             return err!(AccountCompressionErrorCode::UnsupportedAdditionalBytes);
@@ -182,6 +192,7 @@ pub mod account_compression {
     pub fn rollover_state_merkle_tree_and_nullifier_queue<'a, 'b, 'c: 'info, 'info>(
         ctx: Context<'a, 'b, 'c, 'info, RolloverStateMerkleTreeAndNullifierQueue<'info>>,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         process_rollover_state_merkle_tree_nullifier_queue_pair(ctx)
     }
 
@@ -205,6 +216,7 @@ pub mod account_compression {
         ctx: Context<'_, '_, '_, 'info, InitializeBatchedStateMerkleTreeAndQueue<'info>>,
         bytes: Vec<u8>,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         let params = InitStateTreeAccountsInstructionData::try_from_slice(&bytes)
             .map_err(|_| AccountCompressionErrorCode::InputDeserializationFailed)?;
         process_initialize_batched_state_merkle_tree(ctx, params)
@@ -225,6 +237,7 @@ pub mod account_compression {
         ctx: Context<'_, '_, '_, 'info, InitializeBatchedAddressMerkleTree<'info>>,
         bytes: Vec<u8>,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         let params = InitAddressTreeAccountsInstructionData::try_from_slice(&bytes)
             .map_err(|_| AccountCompressionErrorCode::InputDeserializationFailed)?;
         process_initialize_batched_address_merkle_tree(ctx, params)
@@ -271,6 +284,7 @@ pub mod account_compression {
         ctx: Context<'a, 'b, 'c, 'info, RolloverBatchedAddressMerkleTree<'info>>,
         network_fee: Option<u64>,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         process_rollover_batched_address_merkle_tree(ctx, network_fee)
     }
 
@@ -283,6 +297,7 @@ pub mod account_compression {
         additional_bytes: u64,
         network_fee: Option<u64>,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         process_rollover_batched_state_merkle_tree(ctx, additional_bytes, network_fee)
     }
 
@@ -292,6 +307,7 @@ pub mod account_compression {
         _ctx: Context<'a, 'b, 'c, 'info, MigrateState<'info>>,
         _input: MigrateLeafParams,
     ) -> Result<()> {
+        return err!(AccountCompressionErrorCode::InstructionDisabled);
         #[cfg(feature = "migrate-state")]
         {
             process_migrate_state(&_ctx, _input)

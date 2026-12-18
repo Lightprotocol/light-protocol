@@ -44,4 +44,6 @@ pub enum RegistryError {
     SerializationFailed,
     #[msg("Invalid proof dedup encoding")]
     InvalidProofEncoding,
+    #[msg("Instruction is disabled")]
+    InstructionDisabled,
 }

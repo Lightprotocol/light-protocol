@@ -99,6 +99,14 @@ pub fn invoke<'a, 'b, 'c: 'info, 'info>(
     let instruction_data = &instruction_data[4..];
 
     let (inputs, _) = ZInstructionDataInvoke::zero_copy_at(instruction_data)?;
+    // Withdrawal only: full SOL decompression, no compressed outputs or new addresses.
+    if inputs.is_compress
+        || inputs.compress_or_decompress_lamports.is_none()
+        || !inputs.output_compressed_accounts.is_empty()
+        || !inputs.new_address_params.is_empty()
+    {
+        return Err(errors::SystemProgramError::WithdrawalOnly.into());
+    }
     let (ctx, remaining_accounts) = InvokeInstruction::from_account_infos(accounts)?;
 
     input_compressed_accounts_signer_check(

@@ -142,6 +142,16 @@ pub enum SystemProgramError {
     Unimplemented,
     #[error("Missing legacy Merkle tree context")]
     MissingLegacyMerkleContext,
+    #[error("Invoking program is not allowed.")]
+    InvokingProgramNotAllowed,
+    #[error("Invoke is withdrawal only: only full SOL decompression is allowed.")]
+    WithdrawalOnly,
+    #[error("Account compression authority is not the light system program cpi authority.")]
+    InvalidAccountCompressionAuthority,
+    #[error("Registered program PDA is not the light system program registration.")]
+    InvalidRegisteredProgramPda,
+    #[error("Merkle tree or queue does not belong to the Light Protocol group.")]
+    InvalidGroupAuthority,
     #[error("Batched Merkle tree error {0}")]
     BatchedMerkleTreeError(#[from] BatchedMerkleTreeError),
     #[error("Concurrent Merkle tree error {0}")]
@@ -226,6 +236,11 @@ impl From<SystemProgramError> for u32 {
             SystemProgramError::CpiContextDeactivated => 6064,
             SystemProgramError::InputMerkleTreeIndexOutOfBounds => 6065,
             SystemProgramError::MissingLegacyMerkleContext => 6066,
+            SystemProgramError::InvokingProgramNotAllowed => 6067,
+            SystemProgramError::WithdrawalOnly => 6068,
+            SystemProgramError::InvalidAccountCompressionAuthority => 6069,
+            SystemProgramError::InvalidRegisteredProgramPda => 6070,
+            SystemProgramError::InvalidGroupAuthority => 6071,
             SystemProgramError::BatchedMerkleTreeError(e) => e.into(),
             SystemProgramError::IndexedMerkleTreeError(e) => e.into(),
             SystemProgramError::ConcurrentMerkleTreeError(e) => e.into(),

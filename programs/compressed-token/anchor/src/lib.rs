@@ -1,6 +1,8 @@
 // Allow deprecated to suppress warnings from anchor_lang::AccountInfo::realloc
 // which is used in the #[program] macro but we don't directly control
 #![allow(deprecated)]
+// Withdrawal only: disabled instructions return early.
+#![allow(unreachable_code, unused_variables)]
 
 use anchor_lang::prelude::*;
 
@@ -69,6 +71,7 @@ pub mod light_compressed_token {
         ctx: Context<'_, '_, '_, 'info, AddTokenPoolInstruction<'info>>,
         token_pool_index: u8,
     ) -> Result<()> {
+        return err!(ErrorCode::WithdrawalOnly);
         if token_pool_index == 0 || token_pool_index >= NUM_MAX_POOL_ACCOUNTS {
             return err!(ErrorCode::InvalidTokenPoolBump);
         }
@@ -191,6 +194,7 @@ pub mod light_compressed_token {
         ctx: Context<'_, '_, '_, 'info, GenericInstruction<'info>>,
         inputs: Vec<u8>,
     ) -> Result<()> {
+        return err!(ErrorCode::WithdrawalOnly);
         delegation::process_approve(ctx, inputs)
     }
 
@@ -200,6 +204,7 @@ pub mod light_compressed_token {
         ctx: Context<'_, '_, '_, 'info, GenericInstruction<'info>>,
         inputs: Vec<u8>,
     ) -> Result<()> {
+        return err!(ErrorCode::WithdrawalOnly);
         delegation::process_revoke(ctx, inputs)
     }
 
@@ -209,6 +214,7 @@ pub mod light_compressed_token {
         ctx: Context<'_, '_, '_, 'info, FreezeInstruction<'info>>,
         inputs: Vec<u8>,
     ) -> Result<()> {
+        return err!(ErrorCode::WithdrawalOnly);
         // Inputs are not frozen, outputs are frozen.
         freeze::process_freeze_or_thaw::<NOT_FROZEN, true>(ctx, inputs)
     }
@@ -219,6 +225,7 @@ pub mod light_compressed_token {
         ctx: Context<'_, '_, '_, 'info, FreezeInstruction<'info>>,
         inputs: Vec<u8>,
     ) -> Result<()> {
+        return err!(ErrorCode::WithdrawalOnly);
         // Inputs are frozen, outputs are not frozen.
         freeze::process_freeze_or_thaw::<true, NOT_FROZEN>(ctx, inputs)
     }
@@ -584,6 +591,10 @@ pub enum ErrorCode {
     CreateMintIdempotentNotAllowed, // 6173
     #[msg("Cannot combine create_mint with CompressAndCloseCMint action")]
     CreateMintCannotCombineWithCompressAndClose, // 6174
+    #[msg("Program is withdrawal only: only decompression to SPL token accounts is allowed")]
+    WithdrawalOnly, // 6175
+    #[msg("Lamports change account Merkle tree is undefined")]
+    LamportsChangeAccountMerkleTreeUndefined, // 6176
 }
 
 /// Anchor error code offset - error codes start at 6000
