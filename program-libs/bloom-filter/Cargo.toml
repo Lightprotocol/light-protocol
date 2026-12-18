@@ -28,3 +28,7 @@ solana-nostd-keccak = "0.1.3"
 rand = { workspace = true }
 light-hasher = { workspace = true }
 num-bigint = { workspace = true, features = ["rand"] }
+
+[lints.rust.unexpected_cfgs]
+level = "allow"
+check-cfg = ['cfg(target_os, values("solana"))']
