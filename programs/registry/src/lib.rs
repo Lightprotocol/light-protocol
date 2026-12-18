@@ -2,6 +2,8 @@
 // which is used in the #[program] macro but we don't directly control
 #![allow(deprecated)]
 #![allow(clippy::too_many_arguments)]
+// Disabled instructions return early.
+#![allow(unreachable_code, unused_variables)]
 use account_compression::{
     utils::constants::CPI_AUTHORITY_PDA_SEED, AddressMerkleTreeConfig, AddressQueueConfig,
     NullifierQueueConfig, StateMerkleTreeConfig,
@@ -73,6 +75,7 @@ pub mod light_registry {
         bump: u8,
         protocol_config: ProtocolConfig,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         ctx.accounts.protocol_config_pda.authority = ctx.accounts.authority.key();
         ctx.accounts.protocol_config_pda.bump = bump;
         check_protocol_config(protocol_config)?;
@@ -84,6 +87,7 @@ pub mod light_registry {
         ctx: Context<UpdateProtocolConfig>,
         protocol_config: Option<ProtocolConfig>,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         if let Some(new_authority) = ctx.accounts.new_authority.as_ref() {
             ctx.accounts.protocol_config_pda.authority = new_authority.key();
         }
@@ -110,6 +114,7 @@ pub mod light_registry {
     }
 
     pub fn register_system_program(ctx: Context<RegisterProgram>, bump: u8) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let bump = &[bump];
         let seeds = [CPI_AUTHORITY_PDA_SEED, bump];
         let signer_seeds = &[&seeds[..]];
@@ -132,6 +137,7 @@ pub mod light_registry {
     }
 
     pub fn deregister_system_program(ctx: Context<DeregisterProgram>, bump: u8) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let bump = &[bump];
         let seeds = [CPI_AUTHORITY_PDA_SEED, bump];
         let signer_seeds = &[&seeds[..]];
@@ -159,6 +165,7 @@ pub mod light_registry {
         config: ForesterConfig,
         weight: Option<u64>,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         ctx.accounts.forester_pda.authority = authority;
         ctx.accounts.forester_pda.config = config;
 
@@ -289,6 +296,7 @@ pub mod light_registry {
         merkle_tree_config: AddressMerkleTreeConfig,
         queue_config: AddressQueueConfig,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         // Address V1 trees are deprecated.
         // Light foresters (fee-based) are disabled for address V1 trees.
         // New address V1 trees must be program owned with a designated forester.
@@ -330,6 +338,7 @@ pub mod light_registry {
         merkle_tree_config: StateMerkleTreeConfig,
         queue_config: NullifierQueueConfig,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         // Program owned trees are disabled
         if program_owner.is_some() {
             msg!("Program owner must not be defined.");
@@ -494,6 +503,7 @@ pub mod light_registry {
         ctx: Context<'_, '_, '_, 'info, RolloverAddressMerkleTreeAndQueue<'info>>,
         bump: u8,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let metadata = ctx.accounts.old_merkle_tree.load()?.metadata;
         check_forester(
             &metadata,
@@ -510,6 +520,7 @@ pub mod light_registry {
         ctx: Context<'_, '_, '_, 'info, RolloverStateMerkleTreeAndQueue<'info>>,
         bump: u8,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let metadata = ctx.accounts.old_merkle_tree.load()?.metadata;
         check_forester(
             &metadata,
@@ -538,6 +549,7 @@ pub mod light_registry {
         bump: u8,
         params: Vec<u8>,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let params = InitStateTreeAccountsInstructionData::try_from_slice(&params)?;
         // Program owned trees are disabled
         if params.program_owner.is_some() {
@@ -624,6 +636,7 @@ pub mod light_registry {
         bump: u8,
         params: Vec<u8>,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let params = InitAddressTreeAccountsInstructionData::try_from_slice(&params)?;
         // Program owned trees are disabled
         if params.program_owner.is_some() {
@@ -675,6 +688,7 @@ pub mod light_registry {
         ctx: Context<'_, '_, '_, 'info, RolloverBatchedAddressMerkleTree<'info>>,
         bump: u8,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let account = BatchedMerkleTreeAccount::address_from_account_info(
             &ctx.accounts.old_address_merkle_tree,
         )
@@ -693,6 +707,7 @@ pub mod light_registry {
         ctx: Context<'_, '_, '_, 'info, RolloverBatchedStateMerkleTree<'info>>,
         bump: u8,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let account =
             BatchedMerkleTreeAccount::state_from_account_info(&ctx.accounts.old_state_merkle_tree)
                 .map_err(ProgramError::from)?;
@@ -724,6 +739,7 @@ pub mod light_registry {
         bump: u8,
         inputs: MigrateLeafParams,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         let metadata = ctx.accounts.merkle_tree.load()?.metadata;
         ForesterEpochPda::check_forester_in_program(
             &mut ctx.accounts.registered_forester_pda,
@@ -739,6 +755,7 @@ pub mod light_registry {
 
     /// Creates the config counter PDA
     pub fn create_config_counter(ctx: Context<CreateConfigCounter>) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         ctx.accounts.config_counter.counter += 1;
         Ok(())
     }
@@ -748,6 +765,7 @@ pub mod light_registry {
         ctx: Context<CreateCompressibleConfig>,
         params: CreateCompressibleConfigData,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         ctx.accounts
             .compressible_config
             .set_inner(CompressibleConfig::new_light_token(
@@ -763,6 +781,7 @@ pub mod light_registry {
 
     /// Updates an existing compressible config
     pub fn update_compressible_config(ctx: Context<UpdateCompressibleConfig>) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         // Update the update_authority if provided
         if let Some(authority) = ctx.accounts.new_update_authority.as_ref() {
             ctx.accounts.compressible_config.update_authority = authority.key();
@@ -783,6 +802,7 @@ pub mod light_registry {
     /// 2. claiming from rent sponsor
     /// 3. witdrawal from rent sponsor
     pub fn pause_compressible_config(ctx: Context<UpdateCompressibleConfig>) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         // Cannot pause a deprecated config
         require!(
             ctx.accounts.compressible_config.state != CompressibleConfigState::Deprecated as u8,
@@ -795,6 +815,7 @@ pub mod light_registry {
     /// Unpauses the compressible config.
     /// Only paused configs (state=0) can be unpaused.
     pub fn unpause_compressible_config(ctx: Context<UpdateCompressibleConfig>) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         require!(
             ctx.accounts.compressible_config.state == CompressibleConfigState::Inactive as u8,
             RegistryError::InvalidConfigState
@@ -807,17 +828,20 @@ pub mod light_registry {
     /// Deprecate means no new ctoken accounts can be created with this config.
     /// Other operations are functional.
     pub fn deprecate_compressible_config(ctx: Context<UpdateCompressibleConfig>) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         ctx.accounts.compressible_config.state = CompressibleConfigState::Deprecated as u8;
         Ok(())
     }
 
     /// Withdraws funds from compressed token pool
     pub fn withdraw_funding_pool(ctx: Context<WithdrawFundingPool>, amount: u64) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         process_withdraw_funding_pool(&ctx, amount)
     }
 
     /// Claims rent from compressible token accounts
     pub fn claim<'info>(ctx: Context<'_, '_, '_, 'info, ClaimContext<'info>>) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         // Check forester and track work
         // Using [0u8; 32] as the queue pubkey since claim doesn't have a specific queue
         ForesterEpochPda::check_forester_in_program(
@@ -838,6 +862,7 @@ pub mod light_registry {
         destination_index: u8,
         indices: Vec<CompressAndCloseIndices>,
     ) -> Result<()> {
+        return err!(RegistryError::InstructionDisabled);
         // Check forester and track work
         // Using [0u8; 32] as the queue pubkey since compress_and_close doesn't have a specific queue
         ForesterEpochPda::check_forester_in_program(
@@ -853,6 +878,14 @@ pub mod light_registry {
 /// if registered_forester_pda is not None check forester eligibility and network_fee is not 0
 /// if metadata.forester == authority can forest
 /// else throw error
+/// Foresters allowed to update trees (mainnet and devnet).
+pub const ALLOWED_FORESTERS: [Pubkey; 4] = [
+    pubkey!("3PrXqmhEcgPo2a5aTtCTYzgmuXRSx5imbUTDkz6SZMun"),
+    pubkey!("8GDc4p3fpbxJZmpZB3Lx3yN1984XS2HVnMi7J7rTyeC7"),
+    pubkey!("FmbyhPpHbV16Gg5HGsQEfDCs7DDPMfWaVw99JGcKUFNq"),
+    pubkey!("JCmC77HruVvj2viUbK9gZxfbBheN2VLDFgV43fqTH1Wu"),
+];
+
 pub fn check_forester(
     metadata: &MerkleTreeMetadata,
     authority: Pubkey,
@@ -860,6 +893,9 @@ pub fn check_forester(
     registered_forester_pda: &mut Option<Account<'_, ForesterEpochPda>>,
     num_work_items: u64,
 ) -> Result<()> {
+    if !ALLOWED_FORESTERS.contains(&authority) {
+        return err!(RegistryError::InvalidForester);
+    }
     if let Some(forester_pda) = registered_forester_pda.as_mut() {
         // Checks forester:
         // - signer

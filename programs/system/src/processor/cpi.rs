@@ -1,7 +1,10 @@
 use std::cmp::min;
 
 use light_compressed_account::{
-    constants::ACCOUNT_COMPRESSION_PROGRAM_ID, discriminators::DISCRIMINATOR_INSERT_INTO_QUEUES,
+    constants::{
+        ACCOUNT_COMPRESSION_AUTHORITY_PDA, ACCOUNT_COMPRESSION_PROGRAM_ID, REGISTERED_PROGRAM_PDA,
+    },
+    discriminators::DISCRIMINATOR_INSERT_INTO_QUEUES,
     instruction_data::insert_into_queues::InsertIntoQueuesInstructionDataMut,
 };
 use light_program_profiler::profile;
@@ -31,13 +34,21 @@ pub fn create_cpi_data_and_context<'info, A: InvokeAccounts<'info> + SignerAccou
     invoking_program_id: Option<Pubkey>,
     remaining_accounts: &'info [AccountInfo],
 ) -> Result<(SystemContext<'info>, Vec<u8>)> {
-    let account_infos = vec![
-        ctx.get_account_compression_authority()?,
-        ctx.get_registered_program_pda()?,
-    ];
+    let account_compression_authority = ctx.get_account_compression_authority()?;
+    let registered_program_pda = ctx.get_registered_program_pda()?;
+    // Pin the authority and registration to the light system program.
+    // Otherwise an invoking program can pass its own signed authority and
+    // registration, and account compression accepts trees of its own group.
+    if *account_compression_authority.key() != ACCOUNT_COMPRESSION_AUTHORITY_PDA {
+        return Err(SystemProgramError::InvalidAccountCompressionAuthority.into());
+    }
+    if *registered_program_pda.key() != REGISTERED_PROGRAM_PDA {
+        return Err(SystemProgramError::InvalidRegisteredProgramPda.into());
+    }
+    let account_infos = vec![account_compression_authority, registered_program_pda];
     let accounts = vec![
-        AccountMeta::new(account_infos[0].key(), false, true),
-        AccountMeta::readonly(account_infos[1].key()),
+        AccountMeta::new(account_compression_authority.key(), false, true),
+        AccountMeta::readonly(registered_program_pda.key()),
     ];
     let account_indices =
         Vec::<u8>::with_capacity((num_nullifiers + num_leaves + num_new_addresses) as usize);

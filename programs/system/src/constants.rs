@@ -4,6 +4,19 @@ pub const CPI_AUTHORITY_PDA_BUMP: u8 = 255;
 
 pub const CPI_AUTHORITY_PDA_SEED: &[u8] = b"cpi_authority";
 
+/// Light Protocol group authority PDA in account-compression.
+pub const GROUP_AUTHORITY_PDA: [u8; 32] =
+    light_macros::pubkey_array!("24rt4RgeyjUCWGS2eF7L7gyNMuz6JWdqYpAvb1KRoHxs");
+
+/// Programs allowed to invoke the light system program via cpi (mainnet).
+pub const ALLOWED_INVOKING_PROGRAMS: [[u8; 32]; 5] = [
+    light_macros::pubkey_array!("ccvrfu3fSpbnPLiUqdWAt85Zn9nq96ekwGTbHqGtdgQ"),
+    light_macros::pubkey_array!("cTokenmWW8bLPjZEBAUgYy3zKxQZW6VKi7bqNFEVv3m"),
+    light_macros::pubkey_array!("9SwkeB2HNFSxx6D3NzWfS6BBffqgJzZmRgTFayLTt3dM"),
+    light_macros::pubkey_array!("2AnRZwWu6CTurZs1yQpqrcJWo4yRYL1xpeV78b2siweq"),
+    light_macros::pubkey_array!("ATMRatMtsKX4bHax7U4FRdhbE4mjU4NKpDZGqZqAhBKb"),
+];
+
 pub const MAX_OUTPUT_ACCOUNTS: usize = 30;
 
 pub const INIT_CPI_CONTEXT_ACCOUNT_INSTRUCTION: [u8; 8] = [233, 112, 71, 66, 121, 33, 178, 188];
