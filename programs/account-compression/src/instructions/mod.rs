@@ -59,6 +59,3 @@ pub use generic::*;
 
 pub mod resize_registered_program_account;
 pub use resize_registered_program_account::*;
-
-pub mod close_accounts;
-pub use close_accounts::*;

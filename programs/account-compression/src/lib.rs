@@ -301,14 +301,6 @@ pub mod account_compression {
         process_rollover_batched_state_merkle_tree(ctx, additional_bytes, network_fee)
     }
 
-    /// Closes accounts listed in CLOSABLE_ACCOUNTS. Only
-    /// CLOSE_ACCOUNTS_AUTHORITY can sign. Lamports go to the authority.
-    pub fn close_accounts<'info>(
-        ctx: Context<'_, '_, '_, 'info, CloseAccounts<'info>>,
-    ) -> Result<()> {
-        process_close_accounts(ctx)
-    }
-
     /// Migrate state from a v1 state Merkle tree
     /// to a v2 state Merkle tree.
     pub fn migrate_state<'a, 'b, 'c: 'info, 'info>(
