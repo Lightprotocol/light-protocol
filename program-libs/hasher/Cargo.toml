@@ -31,6 +31,9 @@ pinocchio = { workspace = true, optional = true }
 zerocopy = { workspace = true, optional = true }
 borsh = { workspace = true, optional = true }
 
+[target.'cfg(target_os = "solana")'.dependencies]
+solana-define-syscall = "5.0.0"
+
 [target.'cfg(not(target_os = "solana"))'.dependencies]
 ark-bn254 = { workspace = true, optional = true }
 sha2 = { version = "0.10", optional = true }

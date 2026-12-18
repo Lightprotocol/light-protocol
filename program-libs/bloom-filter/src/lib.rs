@@ -14,6 +14,27 @@ use std::f64::consts::LN_2;
 
 use thiserror::Error;
 
+/// Keccak256 via the `sol_keccak256` syscall, declared with the upstream
+/// `define_syscall` macro so it is emitted as a static syscall under SBPF v3.
+#[cfg(target_os = "solana")]
+fn keccak256(data: &[u8]) -> [u8; 32] {
+    let vals: [&[u8]; 1] = [data];
+    let mut hash_result = [0u8; 32];
+    unsafe {
+        solana_define_syscall::definitions::sol_keccak256(
+            &vals as *const _ as *const u8,
+            vals.len() as u64,
+            &mut hash_result as *mut _ as *mut u8,
+        );
+    }
+    hash_result
+}
+
+#[cfg(not(target_os = "solana"))]
+fn keccak256(data: &[u8]) -> [u8; 32] {
+    solana_nostd_keccak::hash(data)
+}
+
 #[derive(Debug, Error, PartialEq)]
 pub enum BloomFilterError {
     #[error("Bloom filter is full")]
@@ -86,7 +107,7 @@ impl<'a> BloomFilter<'a> {
         combined_bytes[..32].copy_from_slice(value_bytes);
         combined_bytes[32..].copy_from_slice(&iter_bytes);
 
-        let hash = solana_nostd_keccak::hash(&combined_bytes);
+        let hash = keccak256(&combined_bytes);
 
         let mut index = 0u64;
         for chunk in hash.chunks(8) {
