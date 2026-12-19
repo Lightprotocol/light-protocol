@@ -615,7 +615,7 @@ async function getUnifiedAccountInterface(
         getAssociatedTokenAddressSync(
             fetchByOwner!.mint,
             fetchByOwner!.owner,
-            false,
+            true,
             LIGHT_TOKEN_PROGRAM_ID,
             getAtaProgramId(LIGHT_TOKEN_PROGRAM_ID),
         );
@@ -646,14 +646,14 @@ async function getUnifiedAccountInterface(
         const splTokenAta = getAssociatedTokenAddressSync(
             fetchByOwner.mint,
             fetchByOwner.owner,
-            false,
+            true,
             TOKEN_PROGRAM_ID,
             getAtaProgramId(TOKEN_PROGRAM_ID),
         );
         const token2022Ata = getAssociatedTokenAddressSync(
             fetchByOwner.mint,
             fetchByOwner.owner,
-            false,
+            true,
             TOKEN_2022_PROGRAM_ID,
             getAtaProgramId(TOKEN_2022_PROGRAM_ID),
         );
@@ -781,7 +781,7 @@ async function getLightTokenAccountInterface(
         address = getAssociatedTokenAddressSync(
             fetchByOwner.mint,
             fetchByOwner.owner,
-            false,
+            true,
             LIGHT_TOKEN_PROGRAM_ID,
             getAtaProgramId(LIGHT_TOKEN_PROGRAM_ID),
         );
@@ -889,7 +889,7 @@ async function getSplOrToken2022AccountInterface(
         address = getAssociatedTokenAddressSync(
             fetchByOwner.mint,
             fetchByOwner.owner,
-            false,
+            true,
             programId,
             getAtaProgramId(programId),
         );

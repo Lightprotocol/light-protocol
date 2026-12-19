@@ -293,24 +293,25 @@ export async function _buildLoadBatches(
     const lightTokenAtaAddress = getAssociatedTokenAddressInterface(
         mint,
         owner,
+        true,
     );
     const splAta = getAssociatedTokenAddressSync(
         mint,
         owner,
-        false,
+        true,
         TOKEN_PROGRAM_ID,
         getAtaProgramId(TOKEN_PROGRAM_ID),
     );
     const t22Ata = getAssociatedTokenAddressSync(
         mint,
         owner,
-        false,
+        true,
         TOKEN_2022_PROGRAM_ID,
         getAtaProgramId(TOKEN_2022_PROGRAM_ID),
     );
 
     let ataType: AtaType = 'light-token';
-    const validation = checkAtaAddress(targetAta, mint, owner);
+    const validation = checkAtaAddress(targetAta, mint, owner, undefined, true);
     ataType = validation.type;
     if (wrap && ataType !== 'light-token') {
         throw new Error(
