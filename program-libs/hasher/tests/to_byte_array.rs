@@ -216,11 +216,29 @@ fn test_to_byte_array_u8_arrays() {
 
 #[test]
 fn test_to_byte_array_string() {
-    // Test with empty string
+    // Test with empty string - should produce a non-zero representation
+    // to avoid Poseidon errors (issue #1272)
     let empty_string = "".to_string();
     let result = empty_string.to_byte_array().unwrap();
-    let expected = [0u8; 32];
+    let mut expected = [0u8; 32];
+    expected[0] = 1; // non-zero sentinel for empty strings
     assert_eq!(result, expected);
+    // Ensure it's not all zeros
+    assert_ne!(result, [0u8; 32]);
+
+    // Test with non-empty NUL-only string - must also avoid all-zero output
+    let nul_only = "\0".to_string();
+    let result = nul_only.to_byte_array().unwrap();
+    assert_ne!(result, [0u8; 32]);
+    assert_ne!(result, expected); // should not collide with empty-string sentinel
+    let mut expected_nul = [0u8; 32];
+    expected_nul[0] = 2; // non-zero sentinel for NUL-only strings
+    assert_eq!(result, expected_nul);
+
+    let nul_only2 = "\0\0".to_string();
+    let result2 = nul_only2.to_byte_array().unwrap();
+    assert_ne!(result2, [0u8; 32]);
+    assert_ne!(result2, expected);
 
     // Test with short string
     let short_string = "foobar".to_string();
