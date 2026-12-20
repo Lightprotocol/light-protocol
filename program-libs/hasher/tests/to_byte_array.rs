@@ -226,6 +226,20 @@ fn test_to_byte_array_string() {
     // Ensure it's not all zeros
     assert_ne!(result, [0u8; 32]);
 
+    // Test with non-empty NUL-only string - must also avoid all-zero output
+    let nul_only = "\0".to_string();
+    let result = nul_only.to_byte_array().unwrap();
+    assert_ne!(result, [0u8; 32]);
+    assert_ne!(result, expected); // should not collide with empty-string sentinel
+    let mut expected_nul = [0u8; 32];
+    expected_nul[0] = 2; // non-zero sentinel for NUL-only strings
+    assert_eq!(result, expected_nul);
+
+    let nul_only2 = "\0\0".to_string();
+    let result2 = nul_only2.to_byte_array().unwrap();
+    assert_ne!(result2, [0u8; 32]);
+    assert_ne!(result2, expected);
+
     // Test with short string
     let short_string = "foobar".to_string();
     let result = short_string.to_byte_array().unwrap();

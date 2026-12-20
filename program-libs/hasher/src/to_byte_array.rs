@@ -184,6 +184,9 @@ impl ToByteArray for String {
     /// Empty strings are represented with a leading 1 byte at index 0 to avoid
     /// an all-zero `[0u8; 32]` representation, which can cause errors in the
     /// Poseidon hasher on Solana (see issue #1272).
+    ///
+    /// Non-empty strings consisting only of NUL bytes would also be all-zero,
+    /// so they get a distinct leading 2 byte at index 0.
     fn to_byte_array(&self) -> Result<[u8; 32], HasherError> {
         let bytes = self.as_bytes();
         let mut result = [0u8; 32];
@@ -195,8 +198,13 @@ impl ToByteArray for String {
             // Use a non-zero sentinel to avoid all-zero representation.
             // This prevents Poseidon syscall errors on Solana (issue #1272).
             result[0] = 1;
+            return Ok(result);
         }
         result[32 - byte_len..].copy_from_slice(bytes);
+        if result == [0u8; 32] {
+            // NUL-only string: use a sentinel distinct from the empty-string one.
+            result[0] = 2;
+        }
         Ok(result)
     }
 }
