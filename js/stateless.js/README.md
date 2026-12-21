@@ -29,6 +29,36 @@ Install this package in your project by running the following terminal command:
 npm install --save @lightprotocol/stateless.js
 ```
 
+### Building a Solana V1 message with Kit
+
+Install `@solana/kit` and `@solana/compat` at version 8.7 or a compatible 8.x release for the optional `/kit` entry point. Use Node.js 22.12 or newer for these optional dependencies when your package manager enforces transitive engine requirements. The existing `buildTx` and `buildAndSignTx` helpers still produce V0 transactions.
+
+```ts
+import { LightSystemProgram } from '@lightprotocol/stateless.js';
+import { buildV1Message } from '@lightprotocol/stateless.js/kit';
+
+const instruction = await LightSystemProgram.compress({
+    payer: payer.publicKey,
+    toAddress,
+    lamports,
+    outputStateTreeInfo,
+});
+const message = buildV1Message(
+    [instruction],
+    payer.publicKey,
+    await rpc.getLatestBlockhash(),
+    {
+        computeUnitLimit: 1_000_000,
+        loadedAccountsDataSizeLimit: 64 * 1024 * 1024,
+        priorityFeeLamports: 500n,
+    },
+);
+```
+
+The message is unsigned. Use a signer and cluster that support Solana V1 transactions. This transaction version is independent of the Light RPC version. V1 includes every account inline and has no address lookup tables.
+
+Choose limits for your transaction. You can also pass existing `setComputeUnitLimit` and `setComputeUnitPrice` instructions. The builder moves those requests into the message header and rounds the price times the requested compute units up to whole lamports. Specify each setting once. Unsupported budget instructions, conflicting settings and oversized messages throw before signing.
+
 ### Helius mainnet
 
 Use the mainnet RPC root URL for both Solana and Photon calls:

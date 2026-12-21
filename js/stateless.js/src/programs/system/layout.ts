@@ -331,7 +331,8 @@ export const invokeAccountsLayout = (
         {
             pubkey: decompressionRecipient ?? defaultPubkey,
             isSigner: false,
-            isWritable: true,
+            // The placeholder is the invoked program and must stay read-only.
+            isWritable: decompressionRecipient !== null,
         },
         { pubkey: systemProgram, isSigner: false, isWritable: false },
     ];

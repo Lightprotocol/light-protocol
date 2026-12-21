@@ -9,7 +9,7 @@ import replace from '@rollup/plugin-replace';
 import json from '@rollup/plugin-json';
 
 const rolls = (fmt, env) => ({
-    input: 'src/index.ts',
+    input: { index: 'src/index.ts', kit: 'src/kit.ts' },
     output: {
         dir: `dist/${fmt}/${env}`,
         format: fmt,
@@ -17,7 +17,7 @@ const rolls = (fmt, env) => ({
         chunkFileNames: `[name]-[hash].${fmt === 'cjs' ? 'cjs' : 'js'}`,
         sourcemap: true,
     },
-    external: ['@solana/web3.js'],
+    external: ['@solana/web3.js', '@solana/compat', '@solana/kit'],
     plugins: [
         replace({
             preventAssignment: true,
@@ -77,4 +77,12 @@ export default [
     rolls('cjs', 'node'),
     rolls('es', 'browser'),
     typesConfig,
+    {
+        input: 'src/kit.ts',
+        output: [
+            { file: 'dist/types/kit.d.ts', format: 'es' },
+            { file: 'dist/types/kit.d.cts', format: 'es' },
+        ],
+        plugins: [dts({ compilerOptions: { preserveSymlinks: false } })],
+    },
 ];
