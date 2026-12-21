@@ -140,12 +140,25 @@ describe('estimateTransactionSize', () => {
         );
 
         const instructions = [cuIx, transferIx];
-        const estimate = estimateTransactionSize(instructions, 1);
+        const estimate = estimateTransactionSize(instructions, 1, owner);
         const actual = actualTxSize(instructions, owner, 1);
 
-        // Estimate should be very close to actual (within a few bytes)
-        expect(Math.abs(estimate - actual)).toBeLessThanOrEqual(5);
+        expect(estimate).toBe(actual);
         expect(estimate).toBeLessThan(MAX_TRANSACTION_SIZE);
+    });
+
+    it('includes a fee payer that is absent from instruction keys', () => {
+        const feePayer = Keypair.generate().publicKey;
+        const owner = Keypair.generate().publicKey;
+        const ix = makeIx(
+            Keypair.generate().publicKey,
+            [{ pubkey: owner, isSigner: true, isWritable: false }],
+            9,
+        );
+
+        const actual = actualTxSize([ix], feePayer, 2);
+        expect(estimateTransactionSize([ix], 2)).toBe(actual - 32);
+        expect(estimateTransactionSize([ix], 2, feePayer)).toBe(actual);
     });
 
     it('estimate is deterministic for a complex multi-instruction batch', () => {
@@ -399,6 +412,29 @@ describe('estimateTransactionSize', () => {
 });
 
 describe('assertTransactionSizeWithinLimit', () => {
+    it('counts a distinct fee payer at the packet boundary', () => {
+        const feePayer = Keypair.generate().publicKey;
+        const owner = Keypair.generate().publicKey;
+        const ix = makeIx(
+            Keypair.generate().publicKey,
+            [{ pubkey: owner, isSigner: true, isWritable: false }],
+            995,
+        );
+
+        expect(estimateTransactionSize([ix], 2)).toBe(MAX_TRANSACTION_SIZE);
+        expect(() =>
+            assertTransactionSizeWithinLimit([ix], 2, 'BoundaryBatch'),
+        ).not.toThrow();
+        expect(() =>
+            assertTransactionSizeWithinLimit(
+                [ix],
+                2,
+                'BoundaryBatch',
+                feePayer,
+            ),
+        ).toThrow(/exceeds max transaction size/);
+    });
+
     it('throws when estimated size exceeds Solana max transaction size', () => {
         const owner = Keypair.generate().publicKey;
         const program = Keypair.generate().publicKey;

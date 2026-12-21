@@ -273,7 +273,12 @@ export async function createUnwrapInstructions(
             }),
             ix,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Unwrap batch');
+        assertTransactionSizeWithinLimit(
+            txIxs,
+            numSigners,
+            'Unwrap batch',
+            payer,
+        );
         return [txIxs];
     }
 
@@ -286,7 +291,12 @@ export async function createUnwrapInstructions(
             ...batch.instructions,
             ix,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Unwrap batch');
+        assertTransactionSizeWithinLimit(
+            txIxs,
+            numSigners,
+            'Unwrap batch',
+            payer,
+        );
         return [txIxs];
     }
 
@@ -298,7 +308,12 @@ export async function createUnwrapInstructions(
             ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
             ...batch.instructions,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Unwrap batch');
+        assertTransactionSizeWithinLimit(
+            txIxs,
+            numSigners,
+            'Unwrap batch',
+            payer,
+        );
         result.push(txIxs);
     }
 
@@ -310,7 +325,12 @@ export async function createUnwrapInstructions(
         ...lastBatch.instructions,
         ix,
     ];
-    assertTransactionSizeWithinLimit(lastTxIxs, numSigners, 'Unwrap batch');
+    assertTransactionSizeWithinLimit(
+        lastTxIxs,
+        numSigners,
+        'Unwrap batch',
+        payer,
+    );
     result.push(lastTxIxs);
 
     return result;

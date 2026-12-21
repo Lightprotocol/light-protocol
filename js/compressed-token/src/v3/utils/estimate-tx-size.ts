@@ -1,7 +1,11 @@
-import { TransactionInstruction } from '@solana/web3.js';
+import {
+    PACKET_DATA_SIZE,
+    PublicKey,
+    TransactionInstruction,
+} from '@solana/web3.js';
 
 /** Solana maximum transaction size in bytes. */
-export const MAX_TRANSACTION_SIZE = 1232;
+export const MAX_TRANSACTION_SIZE = PACKET_DATA_SIZE;
 
 /**
  * Conservative size budget for a combined batch (load + transfer + ATA).
@@ -22,8 +26,9 @@ export function assertTransactionSizeWithinLimit(
     instructions: TransactionInstruction[],
     numSigners: number,
     context = 'Batch',
+    payer?: PublicKey,
 ): void {
-    const size = estimateTransactionSize(instructions, numSigners);
+    const size = estimateTransactionSize(instructions, numSigners, payer);
     if (size > MAX_TRANSACTION_SIZE) {
         throw new Error(
             `${context} exceeds max transaction size: ${size} > ${MAX_TRANSACTION_SIZE}. ` +
@@ -58,11 +63,13 @@ function compactU16Size(value: number): number {
  *
  * @param instructions  The instructions that will be included in the tx.
  * @param numSigners    Number of signers (determines signature count).
+ * @param payer         Optional fee payer, included when it is absent from instruction keys.
  * @returns Estimated byte size of the serialized transaction.
  */
 export function estimateTransactionSize(
     instructions: TransactionInstruction[],
     numSigners: number,
+    payer?: PublicKey,
 ): number {
     // 1. Collect unique account keys (pubkeys + programIds)
     const uniqueKeys = new Set<string>();
@@ -71,6 +78,9 @@ export function estimateTransactionSize(
         for (const key of ix.keys) {
             uniqueKeys.add(key.pubkey.toBase58());
         }
+    }
+    if (payer) {
+        uniqueKeys.add(payer.toBase58());
     }
     const numKeys = uniqueKeys.size;
 

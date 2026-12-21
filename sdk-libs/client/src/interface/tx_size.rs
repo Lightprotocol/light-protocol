@@ -1,10 +1,8 @@
 //! Transaction size estimation and instruction batching.
 
 use solana_instruction::Instruction;
+pub use solana_packet::PACKET_DATA_SIZE;
 use solana_pubkey::Pubkey;
-
-/// Maximum transaction size in bytes (1280 MTU - 40 IPv6 header - 8 fragment header).
-pub const PACKET_DATA_SIZE: usize = 1232;
 
 /// Error when a single instruction exceeds the maximum transaction size.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -272,7 +272,7 @@ export async function createTransferToAccountInterfaceInstructions(
             ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
             transferIx,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         return [txIxs];
     }
 
@@ -284,7 +284,7 @@ export async function createTransferToAccountInterfaceInstructions(
             ...batch.instructions,
             transferIx,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         return [txIxs];
     }
 
@@ -297,7 +297,7 @@ export async function createTransferToAccountInterfaceInstructions(
             ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
             ...batch.instructions,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         result.push(txIxs);
     }
 
@@ -308,7 +308,7 @@ export async function createTransferToAccountInterfaceInstructions(
         ...lastBatch.instructions,
         transferIx,
     ];
-    assertTransactionSizeWithinLimit(lastTxIxs, numSigners, 'Batch');
+    assertTransactionSizeWithinLimit(lastTxIxs, numSigners, 'Batch', payer);
     result.push(lastTxIxs);
 
     return result;

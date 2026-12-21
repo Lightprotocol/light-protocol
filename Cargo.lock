@@ -3819,6 +3819,7 @@ dependencies = [
  "solana-instruction",
  "solana-keypair",
  "solana-message",
+ "solana-packet",
  "solana-program-error",
  "solana-pubkey",
  "solana-rpc-client",

@@ -220,6 +220,7 @@ export async function createTransferInterfaceInstructions(
         patchedFinalBatch,
         numSigners,
         'Final transfer batch',
+        payer,
     );
     return [...batches.slice(0, -1), patchedFinalBatch];
 }

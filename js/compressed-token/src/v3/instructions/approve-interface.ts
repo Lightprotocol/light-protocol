@@ -117,7 +117,7 @@ export async function createApproveInterfaceInstructions(
             }),
             approveIx,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         return [txIxs];
     }
 
@@ -150,7 +150,7 @@ export async function createApproveInterfaceInstructions(
             ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
             approveIx,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         return [txIxs];
     }
 
@@ -162,7 +162,7 @@ export async function createApproveInterfaceInstructions(
             ...batch.instructions,
             approveIx,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         return [txIxs];
     }
 
@@ -175,7 +175,7 @@ export async function createApproveInterfaceInstructions(
             ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
             ...batch.instructions,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         result.push(txIxs);
     }
 
@@ -186,7 +186,7 @@ export async function createApproveInterfaceInstructions(
         ...lastBatch.instructions,
         approveIx,
     ];
-    assertTransactionSizeWithinLimit(lastTxIxs, numSigners, 'Batch');
+    assertTransactionSizeWithinLimit(lastTxIxs, numSigners, 'Batch', payer);
     result.push(lastTxIxs);
 
     return result;
@@ -256,7 +256,7 @@ export async function createRevokeInterfaceInstructions(
             }),
             revokeIx,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         return [txIxs];
     }
 
@@ -287,7 +287,7 @@ export async function createRevokeInterfaceInstructions(
             ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
             revokeIx,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         return [txIxs];
     }
 
@@ -299,7 +299,7 @@ export async function createRevokeInterfaceInstructions(
             ...batch.instructions,
             revokeIx,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         return [txIxs];
     }
 
@@ -312,7 +312,7 @@ export async function createRevokeInterfaceInstructions(
             ComputeBudgetProgram.setComputeUnitLimit({ units: cu }),
             ...batch.instructions,
         ];
-        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch');
+        assertTransactionSizeWithinLimit(txIxs, numSigners, 'Batch', payer);
         result.push(txIxs);
     }
 
@@ -323,7 +323,7 @@ export async function createRevokeInterfaceInstructions(
         ...lastBatch.instructions,
         revokeIx,
     ];
-    assertTransactionSizeWithinLimit(lastTxIxs, numSigners, 'Batch');
+    assertTransactionSizeWithinLimit(lastTxIxs, numSigners, 'Batch', payer);
     result.push(lastTxIxs);
 
     return result;
