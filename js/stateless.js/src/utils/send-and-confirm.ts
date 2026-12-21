@@ -1,4 +1,6 @@
 import {
+    ComputeBudgetInstruction,
+    ComputeBudgetProgram,
     VersionedTransaction,
     SignatureResult,
     RpcResponseAndContext,
@@ -36,6 +38,70 @@ export function buildTx(
     }).compileToV0Message(lookupTableAccounts);
 
     return new VersionedTransaction(messageV0);
+}
+
+/**
+ * Build an unsigned v0 transaction with up to 10% headroom over simulated usage.
+ * An existing limit is a ceiling. Preserve its position and all other instructions.
+ * Call this before signing, with the complete instruction list and lookup tables.
+ */
+export async function buildTxWithComputeEstimate(
+    rpc: Pick<Rpc, 'simulateTransaction'>,
+    instructions: TransactionInstruction[],
+    payerPublicKey: PublicKey,
+    blockhash: string,
+    lookupTableAccounts?: AddressLookupTableAccount[],
+): Promise<VersionedTransaction> {
+    const maxUnits = 1_400_000;
+    const ixs = [...instructions];
+    // Match only SetComputeUnitLimit (2), leaving other budget variants intact.
+    let index = -1;
+    for (const [i, ix] of ixs.entries()) {
+        if (
+            ix.programId.equals(ComputeBudgetProgram.programId) &&
+            ix.data[0] === 2
+        ) {
+            if (index !== -1) {
+                throw new Error('Duplicate compute unit limit');
+            }
+            index = i;
+        }
+    }
+    let ceiling = maxUnits;
+    if (index < 0) {
+        ixs.unshift(
+            ComputeBudgetProgram.setComputeUnitLimit({ units: maxUnits }),
+        );
+        index = 0;
+    } else {
+        const { units } = ComputeBudgetInstruction.decodeSetComputeUnitLimit(
+            ixs[index],
+        );
+        ceiling = Math.min(units, maxUnits);
+    }
+
+    const build = () =>
+        buildTx(ixs, payerPublicKey, blockhash, lookupTableAccounts);
+    const { value } = await rpc.simulateTransaction(build(), {
+        sigVerify: false,
+    });
+    if (value.err !== null) {
+        throw new Error(
+            `Transaction simulation failed: ${JSON.stringify(value.err)}`,
+        );
+    }
+    const consumed = value.unitsConsumed;
+    if (
+        !consumed ||
+        !Number.isSafeInteger(consumed) ||
+        consumed < 0 ||
+        consumed > ceiling
+    ) {
+        throw new Error('Invalid simulation unitsConsumed');
+    }
+    const units = Math.min(ceiling, Math.ceil((consumed * 11) / 10));
+    ixs[index] = ComputeBudgetProgram.setComputeUnitLimit({ units });
+    return build();
 }
 
 /**
