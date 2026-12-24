@@ -1,3 +1,5 @@
+use alloc::vec::Vec;
+
 use light_compressed_account::Pubkey;
 use light_program_profiler::profile;
 use light_zero_copy::{num_trait::ZeroCopyNumTrait, ZeroCopy, ZeroCopyMut};

@@ -1,3 +1,5 @@
+use alloc::vec::Vec;
+
 use light_compressed_account::Pubkey;
 use light_zero_copy::errors::ZeroCopyError;
 

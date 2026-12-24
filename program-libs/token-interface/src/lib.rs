@@ -12,6 +12,10 @@
 //! | [`token_2022_extensions`] | Token-2022 extension data types |
 //! | [`error`] | `TokenInterfaceError` variants |
 
+#![cfg_attr(not(feature = "std"), no_std)]
+
+extern crate alloc;
+
 pub mod discriminator;
 pub mod instructions;
 

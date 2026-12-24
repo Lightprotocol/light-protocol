@@ -1,3 +1,4 @@
+use alloc::vec::Vec;
 use core::ops::{Deref, DerefMut};
 
 use aligned_sized::aligned_sized;
@@ -807,8 +808,8 @@ impl PartialEq<Token> for ZToken<'_> {
                         (zc_ext, regular_ext) => {
                             panic!(
                                 "Unknown extension type comparison: ZToken extension {:?} vs Token extension {:?}",
-                                std::mem::discriminant(zc_ext),
-                                std::mem::discriminant(regular_ext)
+                                core::mem::discriminant(zc_ext),
+                                core::mem::discriminant(regular_ext)
                             );
                         }
                     }

@@ -1,3 +1,5 @@
+use alloc::vec::Vec;
+
 use light_compressed_account::{
     compressed_account::PackedMerkleContext, instruction_data::compressed_proof::CompressedProof,
 };

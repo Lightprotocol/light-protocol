@@ -1,11 +1,11 @@
-use borsh::{BorshDeserialize, BorshSerialize};
+use borsh::{maybestd::io, BorshDeserialize, BorshSerialize};
 use light_compressed_account::Pubkey;
 
 use super::compressed_mint::BaseMint;
 
 // Manual implementation of BorshSerialize for SPL compatibility
 impl BorshSerialize for BaseMint {
-    fn serialize<W: std::io::Write>(&self, writer: &mut W) -> std::io::Result<()> {
+    fn serialize<W: io::Write>(&self, writer: &mut W) -> io::Result<()> {
         // Write mint_authority as COption (4 bytes + 32 bytes)
         if let Some(authority) = self.mint_authority {
             writer.write_all(&[1, 0, 0, 0])?; // COption Some discriminator
@@ -37,7 +37,7 @@ impl BorshSerialize for BaseMint {
 
 // Manual implementation of BorshDeserialize for SPL compatibility
 impl BorshDeserialize for BaseMint {
-    fn deserialize_reader<R: std::io::Read>(buf: &mut R) -> std::io::Result<Self> {
+    fn deserialize_reader<R: io::Read>(buf: &mut R) -> io::Result<Self> {
         // Read mint_authority COption
         let mut discriminator = [0u8; 4];
         buf.read_exact(&mut discriminator)?;

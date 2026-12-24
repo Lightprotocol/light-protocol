@@ -1,3 +1,5 @@
+use alloc::vec::Vec;
+
 use light_compressed_account::{instruction_data::compressed_proof::CompressedProof, Pubkey};
 use light_compressible::compression_info::CompressionInfo;
 use light_zero_copy::ZeroCopy;

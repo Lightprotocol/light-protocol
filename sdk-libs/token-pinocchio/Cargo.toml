@@ -8,6 +8,7 @@ repository = "https://github.com/Lightprotocol/light-protocol"
 
 [features]
 default = []
+std = ["light-token-interface/std", "light-sdk-types/std"]
 
 [dependencies]
 # Pinocchio
