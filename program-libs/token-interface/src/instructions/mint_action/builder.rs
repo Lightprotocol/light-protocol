@@ -1,3 +1,5 @@
+use alloc::vec::Vec;
+
 use light_compressed_account::instruction_data::{
     compressed_proof::CompressedProof,
     traits::{InstructionDiscriminator, LightInstructionData},

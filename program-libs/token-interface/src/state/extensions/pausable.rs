@@ -1,3 +1,5 @@
+use alloc::boxed::Box;
+
 use light_zero_copy::{ZeroCopy, ZeroCopyMut};
 
 use crate::{AnchorDeserialize, AnchorSerialize};

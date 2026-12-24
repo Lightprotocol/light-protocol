@@ -1,3 +1,6 @@
+use alloc::vec::Vec;
+
+use borsh::maybestd::io;
 use light_compressed_account::Pubkey;
 
 use crate::{
@@ -7,7 +10,7 @@ use crate::{
 
 // Manual implementation of BorshSerialize for SPL compatibility
 impl AnchorSerialize for Token {
-    fn serialize<W: std::io::Write>(&self, writer: &mut W) -> std::io::Result<()> {
+    fn serialize<W: io::Write>(&self, writer: &mut W) -> io::Result<()> {
         // Write mint (32 bytes)
         writer.write_all(&self.mint.to_bytes())?;
 
@@ -64,7 +67,7 @@ impl AnchorSerialize for Token {
 
 // Manual implementation of BorshDeserialize for SPL compatibility
 impl AnchorDeserialize for Token {
-    fn deserialize_reader<R: std::io::Read>(buf: &mut R) -> std::io::Result<Self> {
+    fn deserialize_reader<R: io::Read>(buf: &mut R) -> io::Result<Self> {
         // Read mint (32 bytes)
         let mut mint_bytes = [0u8; 32];
         buf.read_exact(&mut mint_bytes)?;
@@ -135,8 +138,8 @@ impl AnchorDeserialize for Token {
                     Option::<Vec<ExtensionStruct>>::deserialize_reader(buf).unwrap_or_default();
                 (account_type, extensions)
             } else {
-                return Err(std::io::Error::new(
-                    std::io::ErrorKind::InvalidData,
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
                     "Account type does not match Token account",
                 ));
             }
@@ -152,7 +155,7 @@ impl AnchorDeserialize for Token {
             amount,
             delegate,
             state: AccountState::try_from(state)
-                .map_err(|e| std::io::Error::from_raw_os_error(u32::from(e) as i32))?,
+                .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "Invalid account state"))?,
             is_native,
             delegated_amount,
             close_authority,

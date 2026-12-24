@@ -1,3 +1,5 @@
+use alloc::vec;
+
 use borsh::BorshSerialize;
 use light_compressed_account::hash_to_bn254_field_size_be;
 use light_hasher::{errors::HasherError, sha256::Sha256BE, Hasher, Poseidon};

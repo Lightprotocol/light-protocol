@@ -124,6 +124,21 @@ fn test_borsh_deser_accepts_base_token_without_extensions() {
 }
 
 #[test]
+fn test_borsh_deser_rejects_invalid_account_state() {
+    let mut bytes = serialize_token_with_account_type(ACCOUNT_TYPE_TOKEN_ACCOUNT);
+    // Byte 108 is the SPL token account state (0..=2 are valid).
+    for state in 3..=u8::MAX {
+        bytes[108] = state;
+        let err = Token::try_from_slice(&bytes).unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+        assert!(
+            err.to_string().contains("Invalid account state"),
+            "got: {err}"
+        );
+    }
+}
+
+#[test]
 fn test_borsh_deser_error_message_on_invalid_account_type() {
     let bytes = serialize_token_with_account_type(1);
     let err = Token::try_from_slice(&bytes).unwrap_err();

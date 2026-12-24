@@ -75,6 +75,12 @@ for crate in "${NO_DEFAULT_CRATES[@]}"; do
     cargo check -p "$crate" --no-default-features
 done
 
+# light-token-pinocchio must not force std onto its dependencies by default.
+if cargo tree -p light-token-pinocchio -e features -i light-compressed-account | grep -q 'feature "std"'; then
+    echo "light-token-pinocchio enables light-compressed-account/std by default"
+    exit 1
+fi
+
 # Test pinocchio feature for all crates that have it
 PINOCCHIO_CRATES=(
     "light-hasher"

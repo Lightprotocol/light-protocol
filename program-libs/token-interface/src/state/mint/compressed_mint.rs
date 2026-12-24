@@ -1,3 +1,5 @@
+use alloc::vec::Vec;
+
 use borsh::{BorshDeserialize, BorshSerialize};
 use light_compressed_account::{address::derive_address, Pubkey};
 use light_compressible::compression_info::CompressionInfo;
